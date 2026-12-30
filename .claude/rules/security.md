@@ -39,7 +39,10 @@ them when touching config.
   anyone who can reach an error page, on data that is usually production-shaped.
 - **Sentry**: sample rates read from `SENTRY_TRACES_SAMPLE_RATE` /
   `SENTRY_PROFILES_SAMPLE_RATE`, defaulting to 0.1. Do not hardcode 1.0 or add a
-  `traces_sampler` that returns `true` unconditionally.
+  `traces_sampler` that returns `true` unconditionally. `send_default_pii` stays
+  `false`, and `Currentable` identifies the user by id only — do not add an email,
+  a name or an IP address to `Sentry.set_user`. `spec/requests/sentry_spec.rb`
+  asserts both.
 - **Rack::Attack**: `config/initializers/rack_attack.rb` throttles overall
   request rate and login attempts by IP and by email. The gem's railtie inserts
   the middleware itself. Three things in that file are load-bearing. Counters go
