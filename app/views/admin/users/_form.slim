@@ -2,28 +2,31 @@
   .grid.grid-cols-1.md:grid-cols-2.gap-6
     = f.input :first_name,
               placeholder: 'First Name',
-              label: 'First Name'
+              label: 'First Name',
+              input_html: { class: 'w-full' }
 
     = f.input :last_name,
               placeholder: 'Last Name',
-              label: 'Last Name'
+              label: 'Last Name',
+              input_html: { class: 'w-full' }
 
     - if f.object.new_record?
       = f.input :email,
                 placeholder: 'Email',
                 label: 'Email',
-                input_html: { autocomplete: 'off' }
+                input_html: { autocomplete: 'off', class: 'w-full' }
 
       = f.input :password,
                 placeholder: 'Password',
                 label: 'Password',
-                input_html: { autocomplete: 'new-password' }
+                required: true,
+                input_html: { autocomplete: 'new-password', class: 'w-full' }
 
       = f.input :password_confirmation,
                 placeholder: 'Password Confirmation',
                 label: 'Password Confirmation',
                 required: true,
-                input_html: { autocomplete: 'new-password' }
+                input_html: { autocomplete: 'new-password', class: 'w-full' }
 
   .flex.gap-4.items-center.pt-6.border-t.justify-end
     = link_to 'Cancel',
