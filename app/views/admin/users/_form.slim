@@ -8,6 +8,23 @@
               placeholder: 'Last Name',
               label: 'Last Name'
 
+    - if f.object.new_record?
+      = f.input :email,
+                placeholder: 'Email',
+                label: 'Email',
+                input_html: { autocomplete: 'off' }
+
+      = f.input :password,
+                placeholder: 'Password',
+                label: 'Password',
+                input_html: { autocomplete: 'new-password' }
+
+      = f.input :password_confirmation,
+                placeholder: 'Password Confirmation',
+                label: 'Password Confirmation',
+                required: true,
+                input_html: { autocomplete: 'new-password' }
+
   .flex.gap-4.items-center.pt-6.border-t.justify-end
     = link_to 'Cancel',
 admin_users_path,
