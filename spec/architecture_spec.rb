@@ -97,6 +97,19 @@ RSpec.describe 'Architecture boundaries' do
     end
   end
 
+  describe 'forms' do
+    it 'builds every form with simple_form_for' do
+      found = offenses(['app/views/**/*.slim', 'app/components/**/*.slim'], /(?<![a-z_])(form_with|form_for|form_tag)\b/)
+
+      message = "Form built without simple_form:\n#{found.join("\n")}\n" \
+                'simple_form_for brings the daisyUI wrappers, labels and inline errors defined in ' \
+                'config/initializers/simple_form_daisyui.rb. Ransack filters keep search_form_for — see ' \
+                '.claude/rules/views-forms.md.'
+
+      expect(found).to be_empty, message
+    end
+  end
+
   describe 'layer base classes' do
     it 'has every operation inherit ApplicationOperation' do
       strays = classes_in('operations', except: %w[ApplicationOperation]).reject { |k| k < ApplicationOperation }

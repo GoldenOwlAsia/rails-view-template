@@ -33,11 +33,15 @@ fi
 
 # Destructive database tasks. The development database in this workspace is not
 # disposable; the test database is rebuilt explicitly by the migration workflow.
-if printf '%s' "$cmd" | grep -qE '(rails|rake)[^|;&]*db:(drop|reset|purge|migrate:reset|schema:load)'; then
-  if ! printf '%s' "$cmd" | grep -qE 'RAILS_ENV=["'"'"']?test'; then
-    deny "Refusing to run a destructive db task outside RAILS_ENV=test. If the test database really needs rebuilding, prefix the command with RAILS_ENV=test; otherwise ask the user first."
+#
+# Checked one command at a time: RAILS_ENV=test on one side of a `;` or `&&`
+# says nothing about the db task on the other side.
+while read -r part; do
+  if printf '%s' "$part" | grep -qE '(rails|rake).*db:(drop|reset|purge|migrate:reset|schema:load)' &&
+    ! printf '%s' "$part" | grep -qE 'RAILS_ENV=["'"'"']?test'; then
+    deny "Refusing to run a destructive db task outside RAILS_ENV=test. If the test database really needs rebuilding, prefix that command itself with RAILS_ENV=test; otherwise ask the user first."
   fi
-fi
+done < <(printf '%s\n' "$cmd" | tr ';&|' '\n\n\n')
 
 # Writes to secrets, over the Bash channel.
 #
@@ -103,10 +107,11 @@ if printf '%s' "$cmd" | grep -qE 'git[^|;&]*clean[^|;&]*-[a-z]*f'; then
 fi
 
 # `git checkout -- <path>`, `git checkout .` and `git restore <path>` throw away
-# working-tree changes exactly like reset --hard does. Switching branches
+# working-tree changes exactly like reset --hard does, and so does naming a ref
+# first (`git checkout develop -- <path>`). Switching branches
 # (`git checkout develop`, `git checkout -b x`) is left alone: telling a branch
 # name from a path needs the ref list, which a regex does not have.
-if printf '%s' "$cmd" | grep -qE "${git_subcommand}checkout[[:space:]]+(-[^[:space:]]+[[:space:]]+)*(--[[:space:]]|\.([[:space:]]|$))"; then
+if printf '%s' "$cmd" | grep -qE "${git_subcommand}checkout[[:space:]]+([^;&|]*[[:space:]])?(--[[:space:]]|\.([[:space:]]|$))"; then
   deny "Refusing to run git checkout on a path: it discards uncommitted changes in those files. Stash first, or ask the user."
 fi
 if printf '%s' "$cmd" | grep -qE "${git_subcommand}restore\b"; then
