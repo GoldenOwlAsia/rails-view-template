@@ -12,6 +12,10 @@ cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // empty')
 
 [ -z "$cmd" ] && exit 0
 
+# grep matches line by line, so join continued lines the way the shell does: it
+# removes a trailing backslash together with its newline.
+cmd=${cmd//\\$'\n'/}
+
 deny() {
   jq -nc --arg reason "$1" '{
     hookSpecificOutput: {
@@ -38,9 +42,7 @@ fi
 # says nothing about the db task on the other side. It only counts as an
 # assignment in front of the command: in a comment or an argument it is just text.
 test_env_prefix='^[[:space:]]*(env[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*RAILS_ENV=["'"'"']?test["'"'"']?[[:space:]]'
-# A trailing backslash continues the command, so join those lines before splitting.
-joined=${cmd//\\$'\n'/ }
-parts=$(printf '%s\n' "$joined" | tr ';&|' '\n\n\n')
+parts=$(printf '%s\n' "$cmd" | tr ';&|' '\n\n\n')
 while read -r part; do
   printf '%s' "$part" | grep -qE '(rails|rake).*db:(drop|reset|setup|purge|truncate_all|seed:replant|migrate:reset|schema:load)' || continue
   # The last RAILS_ENV wins, so that one has to be test too.
@@ -123,7 +125,7 @@ fi
 if printf '%s' "$cmd" | grep -qE "${git_subcommand}checkout[[:space:]]+([^;&|]*[[:space:]])?(--[[:space:]]|[\"']?\./?[\"']?([[:space:]);&|]|$))"; then
   deny "Refusing to run git checkout on a path: it discards uncommitted changes in those files. Stash first, or ask the user."
 fi
-if printf '%s' "$cmd" | grep -qE "${git_subcommand}(checkout|switch)[[:space:]]+([^;&|]*[[:space:]])?(-f|--force|--discard-changes)([[:space:]);&|]|$)"; then
+if printf '%s' "$cmd" | grep -qE "${git_subcommand}(checkout|switch)[[:space:]]+([^;&|]*[[:space:]])?(-[qdmt]*f[qdmt]*|--force|--discard-changes)([[:space:]);&|]|$)"; then
   deny "Refusing to force a branch change: it discards uncommitted changes. Stash first, or ask the user."
 fi
 if printf '%s' "$cmd" | grep -qE "${git_subcommand}stash[[:space:]]+(drop|clear)\b"; then

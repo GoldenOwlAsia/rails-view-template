@@ -73,7 +73,20 @@ RSpec.describe '.claude/hooks/guard-bash.sh' do
       'git switch -f develop',
       'git switch --discard-changes develop',
       'git stash drop',
-      'git stash clear'
+      'git stash clear',
+      'git checkout -qf',
+      'git switch -fq develop'
+    ],
+    # The shell removes a trailing backslash and its newline, even inside a word.
+    'commands continued on the next line' => [
+      "git \\\n  commit -m x",
+      "git \\\n  push",
+      "git pu\\\nsh",
+      "git reset \\\n  --hard",
+      "git checkout \\\n  .",
+      "git checkout \\\n  -- app/models/user.rb",
+      "git stash \\\n  drop",
+      "echo SECRET=1 > \\\n  .env"
     ]
   }
 

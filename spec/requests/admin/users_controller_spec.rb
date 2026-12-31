@@ -5,6 +5,24 @@ RSpec.describe 'Admin::Users' do
 
   before { sign_in admin }
 
+  describe 'GET /admin/users' do
+    def role_query_count
+      count = 0
+      counter = ->(*, payload) { count += 1 if payload[:sql].include?('"roles"') && !payload[:cached] }
+      ActiveSupport::Notifications.subscribed(counter, 'sql.active_record') { get admin_users_path }
+      count
+    end
+
+    it 'runs no extra role queries for a longer list', :aggregate_failures do
+      get admin_users_path
+      short_list = role_query_count
+      users = create_list(:user, 3)
+
+      expect(role_query_count).to eq(short_list)
+      expect(response.body).to include(*users.map { |user| edit_admin_user_path(user) })
+    end
+  end
+
   describe 'POST /admin/users' do
     let(:valid_params) { { first_name: 'Ada', email: 'ada@example.com', password: 'Password123@' } }
 

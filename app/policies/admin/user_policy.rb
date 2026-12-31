@@ -14,8 +14,10 @@ module Admin
 
     private
 
+    # The user list asks this for every row. has_cached_role? reads the preloaded
+    # roles, where admin? and super_admin? would each run a query.
     def manageable?
-      super_admin? || !(record.admin? || record.super_admin?)
+      super_admin? || !(record.has_cached_role?(:admin) || record.has_cached_role?(:super_admin))
     end
   end
 end

@@ -3,7 +3,8 @@ module Admin
     include Crudable
 
     COLLECTION_INCLUDES = [
-      :avatar_attachment
+      :avatar_attachment,
+      :roles
     ].freeze
 
     crud_to class: User,
