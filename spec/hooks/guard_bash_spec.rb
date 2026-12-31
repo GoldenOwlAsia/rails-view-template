@@ -22,7 +22,11 @@ RSpec.describe '.claude/hooks/guard-bash.sh' do
       'bundle exec rake db:migrate:reset',
       'bin/rails db:schema:load',
       'echo RAILS_ENV=test; bin/rails db:drop',
-      'RAILS_ENV=test bin/rails db:prepare && bin/rails db:drop'
+      'RAILS_ENV=test bin/rails db:prepare && bin/rails db:drop',
+      'bin/rails db:drop # RAILS_ENV=test',
+      'bin/rails db:drop "RAILS_ENV=test"',
+      'bin/rails db:drop RAILS_ENV=test',
+      'RAILS_ENV=testing bin/rails db:drop'
     ],
     'writes to secrets' => [
       'echo SECRET=1 > .env',
@@ -56,7 +60,9 @@ RSpec.describe '.claude/hooks/guard-bash.sh' do
     'the test database' => [
       'RAILS_ENV=test bin/rails db:drop',
       'RAILS_ENV=test bin/rails db:schema:load',
-      'cd app && RAILS_ENV=test bin/rails db:reset'
+      'cd app && RAILS_ENV=test bin/rails db:reset',
+      'DISABLE_DATABASE_ENVIRONMENT_CHECK=1 RAILS_ENV="test" bin/rails db:drop',
+      'env RAILS_ENV=test bin/rails db:drop'
     ],
     'non-destructive database tasks' => [
       'bin/rails db:migrate:status'

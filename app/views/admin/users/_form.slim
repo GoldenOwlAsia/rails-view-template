@@ -27,6 +27,8 @@
                 label: 'Password Confirmation',
                 required: true,
                 input_html: { autocomplete: 'new-password', class: 'w-full' }
+    - else
+      = f.full_error :email, class: 'text-sm text-error'
 
   .flex.gap-4.items-center.pt-6.border-t.justify-end
     = link_to 'Cancel',

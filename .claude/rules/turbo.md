@@ -40,8 +40,7 @@ new form leave it out, and return the codes above.
 - A frame response must contain a `turbo_frame_tag` with the same id, or Turbo
   replaces the frame with "Content missing".
 - `data-turbo-frame` naming an id that is not on the page falls back to a normal
-  visit, silently. The filter in `admin/users/index.slim` targets `search`, which
-  does not exist, so it works as a full visit rather than a frame update.
+  visit, silently. Check the id exists before targeting it.
 - A link inside a frame stays inside it. One that leaves the page needs
   `data: { turbo_frame: '_top' }`, as `BreadcrumbComponent` has.
 - `only_turbo_stream_for` checks for a Turbo *Frame* request, despite its name, and
@@ -49,10 +48,8 @@ new form leave it out, and return the codes above.
 
 ## Streams
 
-- `Crudable#destroy` offers `format.turbo_stream`, and no `destroy.turbo_stream`
-  template exists. A delete sent through Turbo removes the record and returns 204,
-  so the page does not change. Add the template, or set `data: { turbo: false }`,
-  before adding a delete button.
+- `Crudable#destroy` redirects, whatever the request accepts. An in-place removal
+  needs a block on `destroy` that renders its own stream.
 - `crud_to modal_form: true` renders `reform` on a failed save. No `reform` template
   exists either; the first modal form has to add one.
 - Give every element a stream targets a stable id, with `dom_id(record)`.

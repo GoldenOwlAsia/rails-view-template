@@ -35,10 +35,12 @@ fi
 # disposable; the test database is rebuilt explicitly by the migration workflow.
 #
 # Checked one command at a time: RAILS_ENV=test on one side of a `;` or `&&`
-# says nothing about the db task on the other side.
+# says nothing about the db task on the other side. It only counts as an
+# assignment in front of the command: in a comment or an argument it is just text.
+test_env_prefix='^[[:space:]]*(env[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*RAILS_ENV=["'"'"']?test["'"'"']?[[:space:]]'
 while read -r part; do
   if printf '%s' "$part" | grep -qE '(rails|rake).*db:(drop|reset|purge|migrate:reset|schema:load)' &&
-    ! printf '%s' "$part" | grep -qE 'RAILS_ENV=["'"'"']?test'; then
+    ! printf '%s' "$part" | grep -qE "$test_env_prefix"; then
     deny "Refusing to run a destructive db task outside RAILS_ENV=test. If the test database really needs rebuilding, prefix that command itself with RAILS_ENV=test; otherwise ask the user first."
   fi
 done < <(printf '%s\n' "$cmd" | tr ';&|' '\n\n\n')

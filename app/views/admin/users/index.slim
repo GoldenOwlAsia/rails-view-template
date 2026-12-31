@@ -3,7 +3,7 @@
 = render BreadcrumbComponent.new(crumbs: [{ name: 'Dashboard', path: admin_root_path }, { name: 'Users' }])
 
 .flex.justify-between.items-center.mb-4
-  = search_form_for @q, url: admin_users_path, class: 'flex px-3 pt-3 flex-wrap items-end gap-4 mb-3', data: { turbo_frame: 'search' } do |f|
+  = search_form_for @q, url: admin_users_path, class: 'flex px-3 pt-3 flex-wrap items-end gap-4 mb-3' do |f|
     .flex-1 class="max-w-[250px]"
       = f.search_field :first_name_or_last_name_or_email_cont,
                       placeholder: 'Full Name or Email',

@@ -37,7 +37,19 @@ RSpec.describe 'Admin::Users' do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response).to render_template(:edit)
+      expect(response.body).to include('Email can&#39;t be blank')
       expect(user.reload.first_name).to eq('Ada')
+    end
+  end
+
+  describe 'DELETE /admin/users/:id' do
+    it 'redirects a Turbo request to the list', :aggregate_failures do
+      user = create(:user)
+
+      delete admin_user_path(user), headers: { 'Accept' => 'text/vnd.turbo-stream.html, text/html' }
+
+      expect(response).to redirect_to(admin_users_path)
+      expect(User.exists?(user.id)).to be(false)
     end
   end
 
