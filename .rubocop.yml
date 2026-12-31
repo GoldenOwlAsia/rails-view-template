@@ -80,7 +80,9 @@ RSpec/ExampleLength:
 
 RSpec/DescribeClass:
   Exclude:
+    - spec/ai_config_spec.rb
     - spec/architecture_spec.rb
+    - spec/hooks/**/*
 
 Lint/AmbiguousBlockAssociation:
   Enabled: false

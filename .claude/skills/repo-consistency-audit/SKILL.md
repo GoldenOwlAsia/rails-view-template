@@ -1,6 +1,6 @@
 ---
 name: repo-consistency-audit
-description: Find places where this repo contradicts itself — version pins, documented vs actual architecture, config paths pointing at directories that no longer exist, tooling installed but never run. Use whenever asked to check the repo for stale docs, mismatched Ruby/Node/Yarn versions, dead config or CI paths, unused gems, orphaned classes or an out-of-date README, and before onboarding someone. Read-only unless told to fix.
+description: Find places where this repo contradicts itself — version pins, documented vs actual architecture, config paths pointing at directories that no longer exist, tooling installed but never run. Use whenever asked to check the repo for stale docs, mismatched Ruby/Node/Yarn versions, dead config or CI paths, unused gems, orphaned classes or an out-of-date README, and before onboarding someone. Read-only unless told to fix. Not for bumping versions (upgrade-dependencies), and not for reviewing a feature or a diff (review-feature).
 ---
 
 Scope: $ARGUMENTS (default: all six sections)
@@ -89,6 +89,9 @@ cat .env.sample
 A class with no caller and no spec is where contract bugs hide — nothing
 executes it, so nothing catches the drift. Search for callers of each object in
 `app/operations`, `app/queries`, `app/presenters`; report the orphans.
+
+The layout and `paths:` patterns of `.claude/` are not on this list:
+`spec/ai_config_spec.rb` checks them on every run.
 
 ## Reporting
 

@@ -7,6 +7,12 @@ en:
           attributes:
             avatar:
               size: File size must be less than %{size} MB
+  admin:
+    users:
+      form:
+        email: Email
+        password: Password
+        password_confirmation: Password Confirmation
   common:
     create:
       exists: "%{model} already existed"
@@ -21,6 +27,9 @@ en:
     update:
       failed: Unable to update %{model}
       success: Updated %{model} successfully
+  shared:
+    empty_list:
+      message: No records found
   validation:
     password_validation_message: Password must be at least 6 characters long and contain
       at least one uppercase letter, one lowercase letter, one number, and one special

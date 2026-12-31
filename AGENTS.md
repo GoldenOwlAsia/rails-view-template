@@ -36,10 +36,10 @@ reads to queries, then render.
 These boundaries are enforced, not just described: `spec/architecture_spec.rb`
 fails the suite — and CI — on a parallel layer directory, an inline
 `params.permit`, a blanket `rescue StandardError`, mail or a job dispatched from
-a model, a query run from a template or component, or a layer class that skips
-its base class. Each example names the rule behind it. If one blocks work you
-believe is right, change the rule and the example together and say so; do not
-quietly weaken the example.
+a model, a query run from a template or component, a form built without
+`simple_form_for`, or a layer class that skips its base class. Each example
+names the rule behind it. If one blocks work you believe is right, change the
+rule and the example together and say so; do not quietly weaken the example.
 
 Each layer's conventions live in the `.claude/rules/` file that auto-loads when
 you open a matching file. Write the code yourself, following those — there are
@@ -53,14 +53,24 @@ database, security — fresh eyes on finished work) and `bug-investigator`
 (root-cause tracing across many files). Neither edits anything.
 
 `.claude/skills/` holds the workflows, picked by the model from the prompt or
-invoked by name. `implement-feature` is the multi-layer one;
-`create-migration`, `create-controller`, `create-component`,
-`create-operation`, `create-query` and `create-job-or-mailer` are the
-single-layer entry points, `accessibility-review` is a read-only audit of the views and
-components, and `upgrade-dependencies` plus `repo-consistency-audit` are the
-periodic maintenance pair. Their descriptions are deliberately disjoint — a skill that
-overlaps another's trigger makes the choice between them arbitrary, so a new
-one has to state what it is *not* for as much as what it is.
+invoked by name:
+
+- **A feature, start to finish** — `plan-feature` writes a plan to `docs/plans`
+  and stops for approval, `implement-feature` builds it layer by layer, and
+  `review-feature` compares the result with the plan. A small feature starts at
+  `implement-feature`.
+- **A single layer** — `create-migration`, `create-operation`, `create-query`,
+  `create-controller`, `create-view`, `create-component`,
+  `create-job-or-mailer`, and `create-system-spec` for a user flow.
+- **Audits and upkeep** — `accessibility-review` is a read-only audit of the
+  views and components; `upgrade-dependencies` and `repo-consistency-audit` are
+  the periodic maintenance pair.
+
+Their descriptions are deliberately disjoint — a skill that overlaps another's
+trigger makes the choice between them arbitrary, so a new one has to state what
+it is *not* for as much as what it is. `spec/ai_config_spec.rb` fails on a
+description with no "Not for", a skill whose name differs from its directory, and
+a rule path that matches no file. `spec/hooks/` covers the two guard hooks.
 
 ## Environment
 

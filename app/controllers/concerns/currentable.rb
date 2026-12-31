@@ -12,5 +12,6 @@ module Currentable
     Current.ip_address = request.ip
     Current.request_id = request.uuid
     Current.user_agent = request.user_agent
+    Sentry.set_user(id: current_user.id)
   end
 end

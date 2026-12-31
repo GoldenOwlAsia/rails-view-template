@@ -1,6 +1,6 @@
 ---
 name: create-controller
-description: Expose an existing model over HTTP — route, controller, Pundit policy, permit_params class, views and specs, wired the way this app already does it. Use whenever the model exists and the task is adding or extending an endpoint, a controller action, an admin page or a CRUD screen, even if the user never says "controller". If the model does not exist yet, implement-feature handles it instead.
+description: Expose an existing model over HTTP — route, controller, Pundit policy, permit_params class and specs, wired the way this app already does it. Use whenever the model exists and the task is adding or extending an endpoint, a controller action, an admin page or a CRUD screen, even if the user never says "controller". Not for a model that does not exist yet (implement-feature), and not for changing a page whose action already works (create-view).
 ---
 
 Endpoint: $ARGUMENTS
@@ -37,8 +37,8 @@ one rather than to `routes.rb`.
 | policy | `app/policies/` — admin ones under `app/policies/admin`, inheriting `Admin::BasePolicy` |
 | strong params | `app/permit_params/x_params.rb`, exposing `permitted_attributes`; the controller's `resource_permitted_params` calls it |
 | query / operation | a filtered or sorted index needs a query; any mutation beyond `crud_to`'s default belongs in an operation |
-| views | `app/views/...`, Slim |
-| specs | a policy spec plus a system spec. Neither `spec/requests` nor `spec/policies` exists yet — create the directory, RSpec infers the type from the path |
+| views | `app/views/...`, Slim — follow `create-view` |
+| specs | a policy spec (`spec/policies/admin/user_policy_spec.rb`), a request spec covering the valid and the invalid submission (`spec/requests/admin/users_controller_spec.rb`), and a system spec for the flow (`create-system-spec`). RSpec infers the type from the path |
 
 Skipping the policy is the failure that matters. `authorize` raising because a
 policy is missing is loud; a `policy_scope` that was never called is silent.
@@ -64,7 +64,8 @@ The Stop hook already runs RuboCop and `zeitwerk:check`. Yours to run and
 paste:
 
 - `bin/rails routes -g <resource>` — the route exists with the path you expect
-- `bin/rspec` on the specs you wrote (`spec/policies/...`, `spec/system/...`)
+- `bin/rspec` on the specs you wrote (`spec/policies/...`, `spec/requests/...`,
+  `spec/system/...`)
 - for anything touching admin, auth or permissions, dispatch `reviewer-agent`
   (read-only, Security section) over the diff
 

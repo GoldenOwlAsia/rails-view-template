@@ -7,7 +7,7 @@ on:
 
 jobs:
   scan_gems:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout code
@@ -23,7 +23,7 @@ jobs:
         run: bin/bundle-audit check --update -v
 
   scan_ruby:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout code
@@ -39,7 +39,7 @@ jobs:
         run: bundle exec brakeman --no-pager -f github
 
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout code
@@ -73,7 +73,7 @@ jobs:
         run: bundle exec i18n-tasks health
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     env:
       TEST_DATABASE: rails_boilerplate_test

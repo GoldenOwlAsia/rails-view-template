@@ -50,8 +50,16 @@ the codebase — which layer directories may exist, which base class each layer
 inherits, and the boundary violations that are greppable. It is the enforcement
 half of `.claude/rules/rails-architecture.md`. Treat a failure there as a design
 question, not a test to silence, and keep every example paired with the rule it
-cites. `RSpec/DescribeClass` is excluded for that file alone, in `.rubocop.yml`,
-because it has no single class under test.
+cites.
+
+Two more specs cover files rather than classes. `spec/ai_config_spec.rb` lints
+`.claude/`: a skill's name matches its directory, its description says what it is
+not for, and every `paths:` pattern in a rule matches a file. `spec/hooks/` pipes
+a payload into each guard hook and asserts the decision; add the command there
+before changing a hook's pattern.
+
+`RSpec/DescribeClass` is excluded for exactly these files, in `.rubocop.yml`,
+because they have no class under test.
 
 ## Policies
 

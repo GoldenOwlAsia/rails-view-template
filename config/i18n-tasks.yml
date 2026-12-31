@@ -15,6 +15,15 @@ search:
   exclude:
     - app/frontend/**/*
     - app/assets/**/*
+  relative_roots:
+    - app/components
+    - app/controllers
+    - app/helpers
+    - app/mailers
+    - app/presenters
+    - app/views
+  relative_exclude_method_name_paths:
+    - app/components
 
 ignore_unused:
   - 'devise.*'

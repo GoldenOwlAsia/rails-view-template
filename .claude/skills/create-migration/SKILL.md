@@ -1,6 +1,6 @@
 ---
 name: create-migration
-description: Write a schema change on its own — a column, index, constraint or table — choosing squash-vs-deployed mode before any migration file is touched. Use when the migration is the whole task. If the schema change is one layer of a feature being built, implement-feature sequences it instead.
+description: Write a schema change on its own — a column, index, constraint or table — choosing squash-vs-deployed mode before any migration file is touched. Use when the migration is the whole task. Not for a schema change that is one layer of a feature being built — implement-feature sequences that.
 ---
 
 Schema change: $ARGUMENTS

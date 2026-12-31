@@ -1,6 +1,6 @@
 ---
 name: accessibility-review
-description: Audit this app's Slim views, ViewComponents and Stimulus controllers against WCAG 2.2 AA and report findings with file:line and a fix. Read-only — it never edits. Use whenever asked for an accessibility or a11y audit or review, and whenever keyboard navigation, screen readers, ARIA, focus order, WCAG or colour contrast come up for a view or component.
+description: Audit this app's Slim views, ViewComponents and Stimulus controllers against WCAG 2.2 AA and report findings with file:line and a fix. Read-only — it never edits. Use whenever asked for an accessibility or a11y audit or review, and whenever keyboard navigation, screen readers, ARIA, focus order, WCAG or colour contrast come up for a view or component. Not for building or restyling a page (create-view, create-component).
 allowed-tools: Read, Grep, Glob, Bash
 ---
 

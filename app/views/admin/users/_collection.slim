@@ -40,11 +40,12 @@ class: 'inline-flex items-center px-3 py-1.5 text-xs font-medium text-green-600 
 title: "Show #{user.full_name}"
                   i data-lucide="eye" class="mr-1 w-4 h-4"
                   | Show
-                = link_to edit_admin_user_path(user),
+                - if policy([:admin, user]).edit?
+                  = link_to edit_admin_user_path(user),
 class: 'inline-flex items-center px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 hover:border-blue-300 transition-all duration-200',
 title: "Edit #{user.full_name}"
-                  i data-lucide="edit" class="mr-1 w-4 h-4"
-                  | Edit
+                    i data-lucide="edit" class="mr-1 w-4 h-4"
+                    | Edit
 
   .pagy
     == @pagy.series_nav(:bulma) if @pagy.pages > 1

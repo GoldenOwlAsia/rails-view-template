@@ -1,6 +1,6 @@
 ---
 name: implement-feature
-description: Build a feature that spans several layers of this Rails app by first finding an analogous existing implementation, then placing each piece in the layer that already exists for it. Use when new functionality needs more than one layer — model plus operation or query, policy, controller, view. A lone migration, controller or component has its own skill.
+description: Build a feature that spans several layers of this Rails app by first finding an analogous existing implementation, then placing each piece in the layer that already exists for it. Use when new functionality needs more than one layer — model plus operation or query, policy, controller, view. Not for a lone migration, controller, view or component, which each have their own skill, and not for producing only a plan (plan-feature).
 ---
 
 Implement: $ARGUMENTS
@@ -26,13 +26,20 @@ State: the layers you will touch, the files you will add, the authorization
 rule, and what the specs will assert. Keep it short. Get agreement before
 writing code for anything non-trivial.
 
+If the work is large enough that the plan should outlive this conversation, use
+`plan-feature`, which writes it to `docs/plans` and stops for approval. If an
+approved plan already exists there, skip Phase 1 and build from it: take the
+tasks in order, tick each box once its specs pass, and when the code has to
+differ from the plan, record it under `## Deviations` as it happens. Do not
+start from a plan whose status is still `draft`.
+
 ## Phase 3 — Build
 
 Write the spec first where it is practical.
 
 Order that works well here: backend (migration → model → policy →
 operation/query → permit_params → controller, in that internal order) →
-frontend (view → Stimulus) → async (job/mailer), where each phase applies.
+frontend (view, following `create-view` → Stimulus) → async (job/mailer), where each phase applies.
 
 Follow `.claude/rules/` for each layer — they load as you open the files, so
 the conventions arrive with the code rather than needing to be recited here.
@@ -65,5 +72,8 @@ agent is read-only and separate.
 Read `git diff` as a reviewer: missing authorization, an N+1, a validation with
 no database constraint behind it, a spec that would pass even if the feature
 were removed, leftover debugging, unrelated churn.
+
+If the feature was built from a plan, finish with `review-feature`, which compares
+the two.
 
 Report files changed, commands run with results, and anything left undone.
