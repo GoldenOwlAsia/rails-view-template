@@ -15,6 +15,17 @@ search:
   exclude:
     - app/frontend/**/*
     - app/assets/**/*
+  # Where a lazy key (`t('.title')`) may be used: the gem's defaults, plus components.
+  relative_roots:
+    - app/components
+    - app/controllers
+    - app/helpers
+    - app/mailers
+    - app/presenters
+    - app/views
+  # A component resolves a lazy key by its class only, not by the calling method.
+  relative_exclude_method_name_paths:
+    - app/components
 
 ignore_unused:
   - 'devise.*'

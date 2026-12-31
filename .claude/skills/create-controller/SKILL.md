@@ -38,7 +38,7 @@ one rather than to `routes.rb`.
 | strong params | `app/permit_params/x_params.rb`, exposing `permitted_attributes`; the controller's `resource_permitted_params` calls it |
 | query / operation | a filtered or sorted index needs a query; any mutation beyond `crud_to`'s default belongs in an operation |
 | views | `app/views/...`, Slim — follow `create-view` |
-| specs | a policy spec, a request spec covering the valid and the invalid submission (`spec/requests/admin/users_controller_spec.rb`), and a system spec for the flow (`create-system-spec`). `spec/policies` does not exist yet — create it, RSpec infers the type from the path |
+| specs | a policy spec (`spec/policies/admin/user_policy_spec.rb`), a request spec covering the valid and the invalid submission (`spec/requests/admin/users_controller_spec.rb`), and a system spec for the flow (`create-system-spec`). RSpec infers the type from the path |
 
 Skipping the policy is the failure that matters. `authorize` raising because a
 policy is missing is loud; a `policy_scope` that was never called is silent.

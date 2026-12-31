@@ -41,9 +41,13 @@ them when touching config.
   `SENTRY_PROFILES_SAMPLE_RATE`, defaulting to 0.1. Do not hardcode 1.0 or add a
   `traces_sampler` that returns `true` unconditionally. `send_default_pii` stays
   `false`, and `Currentable` identifies the user by id only — do not add an email,
-  a name or an IP address to `Sentry.set_user`. `before_breadcrumb` drops request
-  params and query strings; keep it. `spec/requests/sentry_spec.rb`
-  asserts both.
+  a name or an IP address to `Sentry.set_user`. That setting does not
+  cover breadcrumbs, spans, exception messages or every header, so
+  `before_breadcrumb`, `before_send` and `before_send_transaction` drop request
+  params, query strings, SQL string literals, Redis and cache keys, and proxy
+  headers that hold the client IP; keep them. In exception messages they mask
+  emails and drop PostgreSQL's `DETAIL`, but cannot recognise a name, so never put
+  personal data in a message. `spec/requests/sentry_spec.rb` asserts all of this.
 - **Rack::Attack**: `config/initializers/rack_attack.rb` throttles overall
   request rate and login attempts by IP and by email. The gem's railtie inserts
   the middleware itself. Three things in that file are load-bearing. Counters go

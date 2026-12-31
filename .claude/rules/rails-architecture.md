@@ -76,9 +76,11 @@ introducing a new layer — do not do it quietly.
 `app/permit_params` is the one that gets mistaken for a form layer, because it
 is the only place a field list lives outside a model. It is not one. A
 `<Resource>Params` class has no superclass, no validations, no `save`, no
-coercion, and no branching on the actor — a permitted-attributes list is static
-per resource. `app/permit_params/user_params.rb` is the whole pattern; read it
-rather than elaborating on it.
+coercion, and no branching on the actor — each list is static. A resource has one,
+`permitted_attributes`, unless update must accept fewer fields than create; then
+it adds `updatable_attributes` and the controller picks by action.
+`app/permit_params/user_params.rb` is the whole pattern; read it rather than
+elaborating on it.
 
 ## Two places the seminar deck will mislead you
 

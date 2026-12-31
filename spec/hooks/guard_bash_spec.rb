@@ -75,7 +75,24 @@ RSpec.describe '.claude/hooks/guard-bash.sh' do
       'git stash drop',
       'git stash clear',
       'git checkout -qf',
-      'git switch -fq develop'
+      'git switch -fq develop',
+      'git checkout -fb x',
+      'git switch -fc x',
+      'git checkout ./app/models/user.rb',
+      'git checkout "./app/models/user.rb"',
+      'git checkout HEAD app/models/user.rb',
+      'git checkout -q develop app/models/user.rb',
+      'git checkout ..',
+      'git checkout ../lib',
+      'git checkout :/',
+      "git checkout '*.rb'"
+    ],
+    # A comment ends at the newline, whatever its last character is.
+    'commands after a comment that ends in a backslash' => [
+      "# tidy up \\\ngit push",
+      "ls # tidy up \\\ngit push",
+      "# tidy up \\\ngit restore app/models/user.rb",
+      "echo \"\n# x\"; git push"
     ],
     # The shell removes a trailing backslash and its newline, even inside a word.
     'commands continued on the next line' => [
@@ -116,6 +133,12 @@ RSpec.describe '.claude/hooks/guard-bash.sh' do
       'git checkout develop',
       'git checkout -b feat/x',
       'git checkout develop && ls .',
+      'git checkout develop 2>/dev/null',
+      'git checkout develop # back to the base',
+      'git checkout -b feat/x develop',
+      'git checkout -bfix',
+      'git checkout --track origin/feat/x',
+      'git checkout HEAD~1',
       'git switch develop',
       'git stash',
       'git stash pop'
@@ -150,6 +173,15 @@ RSpec.describe '.claude/hooks/guard-bash.sh' do
         it(command) { expect(decision_for(command)).to eq('allow') }
       end
     end
+  end
+
+  # The hook has a 10 second timeout, so it has to decide well within that.
+  it 'denies the last line of a very long command in time', :aggregate_failures do
+    command = "cat <<'TXT' > notes.txt\n#{"some text\n" * 3000}TXT\ngit restore app/models/user.rb"
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+    expect(decision_for(command)).to eq('deny')
+    expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 5
   end
 
   it 'allows a payload with no command' do

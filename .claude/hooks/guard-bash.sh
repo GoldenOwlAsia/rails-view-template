@@ -13,7 +13,9 @@ cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // empty')
 [ -z "$cmd" ] && exit 0
 
 # grep matches line by line, so join continued lines the way the shell does: it
-# removes a trailing backslash together with its newline.
+# removes a trailing backslash together with its newline. A comment is not
+# continued, so a line that has one loses its backslash first and stays separate.
+cmd=$(printf '%s\n' "$cmd" | sed -E '/(^|[[:space:]])#/s/\\$//')
 cmd=${cmd//\\$'\n'/}
 
 deny() {
@@ -41,6 +43,9 @@ fi
 # Checked one command at a time: RAILS_ENV=test on one side of a `;` or `&&`
 # says nothing about the db task on the other side. It only counts as an
 # assignment in front of the command: in a comment or an argument it is just text.
+#
+# Only lines that name a db task enter the loop. It starts several processes per
+# line, and a long heredoc would otherwise outlast the hook's timeout.
 test_env_prefix='^[[:space:]]*(env[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*RAILS_ENV=["'"'"']?test["'"'"']?[[:space:]]'
 parts=$(printf '%s\n' "$cmd" | tr ';&|' '\n\n\n')
 while read -r part; do
@@ -51,7 +56,7 @@ while read -r part; do
     ! printf '%s' "$last_env" | grep -qE '^RAILS_ENV=["'"'"']?test["'"'"']?$'; then
     deny "Refusing to run a destructive db task outside RAILS_ENV=test. If the test database really needs rebuilding, prefix that command itself with RAILS_ENV=test; otherwise ask the user first."
   fi
-done <<<"$parts"
+done < <(printf '%s\n' "$parts" | grep -F 'db:')
 
 # Writes to secrets, over the Bash channel.
 #
@@ -118,14 +123,19 @@ fi
 
 # `git checkout -- <path>`, `git checkout .` and `git restore <path>` throw away
 # working-tree changes exactly like reset --hard does, and so does naming a ref
-# first (`git checkout develop -- <path>`). Switching branches
-# (`git checkout develop`, `git checkout -b x`) is left alone: telling a branch
-# name from a path needs the ref list, which a regex does not have. So
-# `git checkout app/models/user.rb` is a known gap.
-if printf '%s' "$cmd" | grep -qE "${git_subcommand}checkout[[:space:]]+([^;&|]*[[:space:]])?(--[[:space:]]|[\"']?\./?[\"']?([[:space:]);&|]|$))"; then
+# first (`git checkout develop -- <path>`, `git checkout develop <path>`).
+# Switching branches (`git checkout develop`, `git checkout -b x`) is left alone:
+# telling a branch name from a path needs the ref list, which a regex does not
+# have. So `git checkout app/models/user.rb` is a known gap.
+#
+# path_word is a word no branch can be called: `.`, `..`, `./x`, `../x`, `:/`, `*.rb`.
+# ref_and_path is two plain words in a row; the second is not a redirect or comment.
+path_word="[\"']?(\.\.?(/[^[:space:];&|)]*)?[\"']?([[:space:]);&|]|$)|:|[^[:space:];&|]*\*)"
+ref_and_path='((-q|--quiet)[[:space:]]+)?[^-#[:space:];&|<>()][^[:space:];&|<>()]*[[:space:]]+[^-#0-9[:space:];&|<>()]'
+if printf '%s' "$cmd" | grep -qE "${git_subcommand}checkout[[:space:]]+(([^;&|]*[[:space:]])?(--[[:space:]]|${path_word})|${ref_and_path})"; then
   deny "Refusing to run git checkout on a path: it discards uncommitted changes in those files. Stash first, or ask the user."
 fi
-if printf '%s' "$cmd" | grep -qE "${git_subcommand}(checkout|switch)[[:space:]]+([^;&|]*[[:space:]])?(-[qdmt]*f[qdmt]*|--force|--discard-changes)([[:space:]);&|]|$)"; then
+if printf '%s' "$cmd" | grep -qE "${git_subcommand}(checkout|switch)[[:space:]]+([^;&|]*[[:space:]])?(-[qdmt]*f[^[:space:];&|)]*|--force|--discard-changes)([[:space:]);&|]|$)"; then
   deny "Refusing to force a branch change: it discards uncommitted changes. Stash first, or ask the user."
 fi
 if printf '%s' "$cmd" | grep -qE "${git_subcommand}stash[[:space:]]+(drop|clear)\b"; then
@@ -141,6 +151,6 @@ while read -r part; do
     printf '%s' "$part" | grep -qE '(\-\-worktree\b|[[:space:]]-W\b)'; then
     deny "Refusing to run git restore on the working tree: it discards uncommitted changes. Stash first, or ask the user. (git restore --staged, which only unstages, is allowed.)"
   fi
-done <<<"$parts"
+done < <(printf '%s\n' "$parts" | grep -F 'restore')
 
 exit 0
