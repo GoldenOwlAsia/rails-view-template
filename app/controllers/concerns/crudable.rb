@@ -153,10 +153,7 @@ module Crudable
 
     set_flash_message(:notice, :deleted)
 
-    respond_to do |format|
-      format.html { redirect_to(resource_after_destroy_path) }
-      format.turbo_stream
-    end
+    redirect_to(resource_after_destroy_path)
   end
 
   private
