@@ -79,14 +79,28 @@ RSpec.describe Sentry do
     expect(sent_payload).not_to include('Qsearchterm')
   end
 
-  it 'keeps the login email and the client IP out of a transaction', :aggregate_failures do
+  # Rack::Attack puts both in its cache keys. When Redis is down it falls back from
+  # increment to write, which is recorded differently, so force that path.
+  it 'keeps the login email and the client IP out of cache keys', :aggregate_failures do
+    allow(Rack::Attack.cache).to receive(:store)
+      .and_return(ActiveSupport::Cache::RedisCacheStore.new(url: 'redis://127.0.0.1:1/0'))
+
     post user_session_path,
       params: { user: { email: 'probe.person@example.com', password: 'wrong' } },
       env: { 'REMOTE_ADDR' => '203.0.113.7' }
 
-    expect(transaction_event.spans.pluck(:op)).to include('db.redis', 'cache.put')
-    expect(sent_payload).not_to include('probe.person@example.com')
-    expect(sent_payload).not_to include('203.0.113.7')
+    expect(transaction_event.spans.pluck(:op)).to include('cache.put')
+    expect(transaction_event.breadcrumbs.map(&:category)).to include('cache_write.active_support')
+    expect(sent_payload).not_to match(/probe\.person|203\.0\.113\.7/)
+  end
+
+  it 'keeps only the command name of a Redis call' do
+    transaction = described_class.start_transaction(name: 'test', op: 'test')
+    described_class.get_current_scope.set_span(transaction)
+    Sentry::Redis.new([['INCRBY', 'logins/email:probe.person@example.com', 1]], 'localhost', 6379, 0).instrument { nil }
+    transaction.finish
+
+    expect(transaction_event.spans.pluck(:op, :description)).to eq([['db.redis', 'INCRBY']])
   end
 
   it 'keeps the client IP in proxy headers out of every event', :aggregate_failures do

@@ -14,7 +14,9 @@ Sentry.init do |config|
   without_query = ->(url) { url.to_s.partition('?').first }
 
   scrub_data = lambda do |data|
-    data.except!(:params, :sql, 'cache.key')
+    # Cache keys are `:key` in a breadcrumb and `cache.key` in a span. Rack::Attack's
+    # hold the login email and the client IP.
+    data.except!(:params, :sql, :key, 'cache.key')
     # `path` is a Pathname when send_file is given one.
     [:path, :location, :url].each { |key| data[key] = without_query.call(data[key]) if data[key] }
   end
