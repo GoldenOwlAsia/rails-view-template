@@ -2,6 +2,8 @@ require 'rails_helper'
 require 'open3'
 
 RSpec.describe '.claude/hooks/protect-files.sh' do
+  before { skip 'jq is required by the hooks' unless system('which jq > /dev/null') }
+
   def decision_for(file_path)
     payload = { tool_input: { file_path: } }.to_json
     output, status = Open3.capture2(Rails.root.join('.claude/hooks/protect-files.sh').to_s, stdin_data: payload)

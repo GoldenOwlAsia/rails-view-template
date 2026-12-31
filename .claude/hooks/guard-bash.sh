@@ -38,12 +38,18 @@ fi
 # says nothing about the db task on the other side. It only counts as an
 # assignment in front of the command: in a comment or an argument it is just text.
 test_env_prefix='^[[:space:]]*(env[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*RAILS_ENV=["'"'"']?test["'"'"']?[[:space:]]'
+# A trailing backslash continues the command, so join those lines before splitting.
+joined=${cmd//\\$'\n'/ }
+parts=$(printf '%s\n' "$joined" | tr ';&|' '\n\n\n')
 while read -r part; do
-  if printf '%s' "$part" | grep -qE '(rails|rake).*db:(drop|reset|purge|migrate:reset|schema:load)' &&
-    ! printf '%s' "$part" | grep -qE "$test_env_prefix"; then
+  printf '%s' "$part" | grep -qE '(rails|rake).*db:(drop|reset|setup|purge|truncate_all|seed:replant|migrate:reset|schema:load)' || continue
+  # The last RAILS_ENV wins, so that one has to be test too.
+  last_env=$(printf '%s' "$part" | grep -oE 'RAILS_ENV=[^[:space:]]*' | tail -n 1)
+  if ! printf '%s' "$part" | grep -qE "$test_env_prefix" ||
+    ! printf '%s' "$last_env" | grep -qE '^RAILS_ENV=["'"'"']?test["'"'"']?$'; then
     deny "Refusing to run a destructive db task outside RAILS_ENV=test. If the test database really needs rebuilding, prefix that command itself with RAILS_ENV=test; otherwise ask the user first."
   fi
-done < <(printf '%s\n' "$cmd" | tr ';&|' '\n\n\n')
+done <<<"$parts"
 
 # Writes to secrets, over the Bash channel.
 #
@@ -90,10 +96,10 @@ fi
 
 # Committing and pushing are the user's to do, always.
 #
-# The pattern anchors on a command boundary (start of line, or after ; & | &&)
+# The pattern anchors on a command boundary (start of line, or after ; & | && `(`)
 # and skips leading git flags, so `git -C dir commit`, `git -c k=v push` and
 # `git add . && git commit` are all caught, while `git log --grep=commit` is not.
-git_subcommand='(^|[;&|][;&|]?)[[:space:]]*git[[:space:]]+((-[Cc][[:space:]]+[^[:space:]]+|--?[^[:space:]]+)[[:space:]]+)*'
+git_subcommand='(^|[;&|(][;&|]?)[[:space:]]*git[[:space:]]+((-[Cc][[:space:]]+[^[:space:]]+|--?[^[:space:]]+)[[:space:]]+)*'
 
 if printf '%s' "$cmd" | grep -qE "${git_subcommand}commit\b"; then
   deny "Refusing to run git commit. Committing is the user's decision — describe the change and let them commit it."
@@ -112,16 +118,27 @@ fi
 # working-tree changes exactly like reset --hard does, and so does naming a ref
 # first (`git checkout develop -- <path>`). Switching branches
 # (`git checkout develop`, `git checkout -b x`) is left alone: telling a branch
-# name from a path needs the ref list, which a regex does not have.
-if printf '%s' "$cmd" | grep -qE "${git_subcommand}checkout[[:space:]]+([^;&|]*[[:space:]])?(--[[:space:]]|\.([[:space:]]|$))"; then
+# name from a path needs the ref list, which a regex does not have. So
+# `git checkout app/models/user.rb` is a known gap.
+if printf '%s' "$cmd" | grep -qE "${git_subcommand}checkout[[:space:]]+([^;&|]*[[:space:]])?(--[[:space:]]|[\"']?\./?[\"']?([[:space:]);&|]|$))"; then
   deny "Refusing to run git checkout on a path: it discards uncommitted changes in those files. Stash first, or ask the user."
 fi
-if printf '%s' "$cmd" | grep -qE "${git_subcommand}restore\b"; then
-  # --staged on its own only unstages; the content stays in the working tree.
-  if ! { printf '%s' "$cmd" | grep -qE '\-\-staged\b' &&
-    ! printf '%s' "$cmd" | grep -qE '\-\-worktree\b'; }; then
+if printf '%s' "$cmd" | grep -qE "${git_subcommand}(checkout|switch)[[:space:]]+([^;&|]*[[:space:]])?(-f|--force|--discard-changes)([[:space:]);&|]|$)"; then
+  deny "Refusing to force a branch change: it discards uncommitted changes. Stash first, or ask the user."
+fi
+if printf '%s' "$cmd" | grep -qE "${git_subcommand}stash[[:space:]]+(drop|clear)\b"; then
+  deny "Refusing to delete stashed work. Ask the user first."
+fi
+# Checked one command at a time, without comments: --staged on one command says
+# nothing about the next one. On its own it only unstages; the content stays in
+# the working tree.
+while read -r part; do
+  part=$(printf '%s' "$part" | sed -E 's/(^|[[:space:]])#.*//')
+  printf '%s' "$part" | grep -qE "${git_subcommand}restore\b" || continue
+  if ! printf '%s' "$part" | grep -qE '\-\-staged\b' ||
+    printf '%s' "$part" | grep -qE '(\-\-worktree\b|[[:space:]]-W\b)'; then
     deny "Refusing to run git restore on the working tree: it discards uncommitted changes. Stash first, or ask the user. (git restore --staged, which only unstages, is allowed.)"
   fi
-fi
+done <<<"$parts"
 
 exit 0

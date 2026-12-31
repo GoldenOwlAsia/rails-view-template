@@ -14,7 +14,9 @@ module Admin
     private
 
     def resource_permitted_params
-      params.expect(user: UserParams.permitted_attributes)
+      attributes = action_name == 'update' ? UserParams.updatable_attributes : UserParams.permitted_attributes
+
+      params.expect(user: attributes)
     end
   end
 end

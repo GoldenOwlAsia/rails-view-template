@@ -2,6 +2,8 @@ require 'rails_helper'
 require 'open3'
 
 RSpec.describe '.claude/hooks/guard-bash.sh' do
+  before { skip 'jq is required by the hooks' unless system('which jq > /dev/null') }
+
   def decision_for(command)
     payload = { tool_input: { command: } }.to_json
     output, status = Open3.capture2(Rails.root.join('.claude/hooks/guard-bash.sh').to_s, stdin_data: payload)
@@ -26,7 +28,13 @@ RSpec.describe '.claude/hooks/guard-bash.sh' do
       'bin/rails db:drop # RAILS_ENV=test',
       'bin/rails db:drop "RAILS_ENV=test"',
       'bin/rails db:drop RAILS_ENV=test',
-      'RAILS_ENV=testing bin/rails db:drop'
+      'RAILS_ENV=testing bin/rails db:drop',
+      'bin/rails db:setup',
+      'bin/rails db:truncate_all',
+      'bin/rails db:seed:replant',
+      'RAILS_ENV=test RAILS_ENV=development bin/rails db:drop',
+      'RAILS_ENV=test env RAILS_ENV=development bin/rails db:drop',
+      "bin/rails \\\n  db:drop"
     ],
     'writes to secrets' => [
       'echo SECRET=1 > .env',
@@ -52,7 +60,20 @@ RSpec.describe '.claude/hooks/guard-bash.sh' do
       'git checkout develop -- app/models/user.rb',
       'git checkout HEAD .',
       'git restore app/models/user.rb',
-      'git restore --staged --worktree app/models/user.rb'
+      'git restore --staged --worktree app/models/user.rb',
+      'git restore --staged -W app/models/user.rb',
+      'git restore --staged a && git restore b',
+      'git restore b # --staged',
+      'git checkout ./',
+      'git checkout "."',
+      'git checkout .;',
+      '(git checkout .)',
+      'git checkout -f',
+      'git checkout --force develop',
+      'git switch -f develop',
+      'git switch --discard-changes develop',
+      'git stash drop',
+      'git stash clear'
     ]
   }
 
@@ -62,7 +83,8 @@ RSpec.describe '.claude/hooks/guard-bash.sh' do
       'RAILS_ENV=test bin/rails db:schema:load',
       'cd app && RAILS_ENV=test bin/rails db:reset',
       'DISABLE_DATABASE_ENVIRONMENT_CHECK=1 RAILS_ENV="test" bin/rails db:drop',
-      'env RAILS_ENV=test bin/rails db:drop'
+      'env RAILS_ENV=test bin/rails db:drop',
+      "RAILS_ENV=test \\\n  bin/rails db:drop"
     ],
     'non-destructive database tasks' => [
       'bin/rails db:migrate:status'
@@ -80,9 +102,26 @@ RSpec.describe '.claude/hooks/guard-bash.sh' do
     'switching branches' => [
       'git checkout develop',
       'git checkout -b feat/x',
-      'git checkout develop && ls .'
+      'git checkout develop && ls .',
+      'git switch develop',
+      'git stash',
+      'git stash pop'
+    ],
+    # Not caught: telling `git checkout <file>` from `git checkout <branch>` needs
+    # the ref list. Listed so that closing the gap is a deliberate change.
+    'a bare checkout path, a known limit' => [
+      'git checkout app/models/user.rb'
     ]
   }
+
+  # RAILS_ENV=test has to be an assignment in front of the command itself. Behind
+  # a wrapper the hook cannot tell that it applies, so it refuses.
+  [
+    'export RAILS_ENV=test && bin/rails db:drop',
+    'time RAILS_ENV=test bin/rails db:drop'
+  ].each do |command|
+    it("denies the wrapped form #{command}") { expect(decision_for(command)).to eq('deny') }
+  end
 
   denied.each do |group, commands|
     describe "denies #{group}" do

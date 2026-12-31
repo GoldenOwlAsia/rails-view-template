@@ -35,6 +35,7 @@ fails on `.where(`, `.find_by` and `.pluck(` there.
 template and hold the conventions. What gets missed most:
 
 - `simple_form_for` for every form, with `search_form_for` for a Ransack filter only
+- `t()` for new user-facing text, with the key in `config/locales/en.yml`
 - an input for every attribute the model requires, or its error has nowhere to show
 - a 422 when the save fails
 - the empty collection, rendered at least once
@@ -55,7 +56,7 @@ RuboCop, which covers `.slim`, runs in the Stop hook. Yours to run and paste:
 
 - `bin/rspec` on the specs above, plus `spec/architecture_spec.rb`
 - `bundle exec slim-lint app/views app/components`
-- `bundle exec i18n-tasks health` if you added a translation
+- `bundle exec i18n-tasks normalize`, then `health`, if you added a translation
 - the page in a browser, in light and dark mode and at phone width — or say plainly
   that you could not check it
 

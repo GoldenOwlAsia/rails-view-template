@@ -25,6 +25,10 @@ RSpec.describe 'Architecture boundaries' do
     end
   end
 
+  def form_builder_pattern
+    /(?<![a-z_])(form_with|form_for|form_tag)\b/
+  end
+
   describe 'layers this repo does not have' do
     it 'introduces no parallel layer directory' do
       forbidden = %w[services forms decorators interactors].select { |dir| Rails.root.join('app', dir).exist? }
@@ -99,7 +103,7 @@ RSpec.describe 'Architecture boundaries' do
 
   describe 'forms' do
     it 'builds every form with simple_form_for' do
-      found = offenses(['app/views/**/*.slim', 'app/components/**/*.slim'], /(?<![a-z_])(form_with|form_for|form_tag)\b/)
+      found = offenses(['app/views/**/*.slim', 'app/components/**/*.{slim,rb}'], form_builder_pattern)
 
       message = "Form built without simple_form:\n#{found.join("\n")}\n" \
                 'simple_form_for brings the daisyUI wrappers, labels and inline errors defined in ' \
@@ -107,6 +111,14 @@ RSpec.describe 'Architecture boundaries' do
                 '.claude/rules/views-forms.md.'
 
       expect(found).to be_empty, message
+    end
+
+    it 'tells the plain Rails builders from simple_form_for and search_form_for', :aggregate_failures do
+      plain = ['= form_with model: x', '= form_for x', '= form_tag x']
+      wrapped = ['= simple_form_for x', '= search_form_for @q']
+
+      expect(plain.grep(form_builder_pattern)).to eq(plain)
+      expect(wrapped.grep(form_builder_pattern)).to be_empty
     end
   end
 

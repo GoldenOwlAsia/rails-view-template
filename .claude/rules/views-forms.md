@@ -1,6 +1,7 @@
 ---
 paths:
   - "app/views/**/*.slim"
+  - "app/components/**/*.slim"
   - "config/initializers/simple_form*.rb"
 ---
 
@@ -40,6 +41,12 @@ are in `.claude/rules/turbo.md`.
 - Prefer a real label. The Devise pages use `label: false` with a placeholder, which
   disappears as soon as the user types; do not copy that into new forms.
 - Error messages come from the model and I18n, never from a string in the template.
+
+## User-facing text
+
+- New text goes through `t()`, with a lazy key (`t('.email')`) in
+  `config/locales/en.yml`. `.claude/rules/i18n.md` has the rest.
+- Most older templates still hardcode English. Do not copy that.
 
 ## A failed save returns 422
 

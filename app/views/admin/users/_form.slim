@@ -12,19 +12,19 @@
 
     - if f.object.new_record?
       = f.input :email,
-                placeholder: 'Email',
-                label: 'Email',
+                placeholder: t('.email'),
+                label: t('.email'),
                 input_html: { autocomplete: 'off', class: 'w-full' }
 
       = f.input :password,
-                placeholder: 'Password',
-                label: 'Password',
+                placeholder: t('.password'),
+                label: t('.password'),
                 required: true,
                 input_html: { autocomplete: 'new-password', class: 'w-full' }
 
       = f.input :password_confirmation,
-                placeholder: 'Password Confirmation',
-                label: 'Password Confirmation',
+                placeholder: t('.password_confirmation'),
+                label: t('.password_confirmation'),
                 required: true,
                 input_html: { autocomplete: 'new-password', class: 'w-full' }
     - else
