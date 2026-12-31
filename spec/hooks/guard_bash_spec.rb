@@ -87,14 +87,12 @@ RSpec.describe '.claude/hooks/guard-bash.sh' do
       'git checkout :/',
       "git checkout '*.rb'"
     ],
-    # A comment ends at the newline, whatever its last character is.
     'commands after a comment that ends in a backslash' => [
       "# tidy up \\\ngit push",
       "ls # tidy up \\\ngit push",
       "# tidy up \\\ngit restore app/models/user.rb",
       "echo \"\n# x\"; git push"
     ],
-    # The shell removes a trailing backslash and its newline, even inside a word.
     'commands continued on the next line' => [
       "git \\\n  commit -m x",
       "git \\\n  push",
@@ -143,15 +141,11 @@ RSpec.describe '.claude/hooks/guard-bash.sh' do
       'git stash',
       'git stash pop'
     ],
-    # Not caught: telling `git checkout <file>` from `git checkout <branch>` needs
-    # the ref list. Listed so that closing the gap is a deliberate change.
     'a bare checkout path, a known limit' => [
       'git checkout app/models/user.rb'
     ]
   }
 
-  # RAILS_ENV=test has to be an assignment in front of the command itself. Behind
-  # a wrapper the hook cannot tell that it applies, so it refuses.
   [
     'export RAILS_ENV=test && bin/rails db:drop',
     'time RAILS_ENV=test bin/rails db:drop'
@@ -175,7 +169,6 @@ RSpec.describe '.claude/hooks/guard-bash.sh' do
     end
   end
 
-  # The hook has a 10 second timeout, so it has to decide well within that.
   it 'denies the last line of a very long command in time', :aggregate_failures do
     command = "cat <<'TXT' > notes.txt\n#{"some text\n" * 3000}TXT\ngit restore app/models/user.rb"
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)

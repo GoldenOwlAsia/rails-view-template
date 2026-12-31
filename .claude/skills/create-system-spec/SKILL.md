@@ -1,6 +1,6 @@
 ---
 name: create-system-spec
-description: Write a system spec (spec/system) that walks through a user flow in this Rails app with Capybara on rack_test — visit, fill in, click, see the result. Use whenever the user wants an end-to-end, feature, integration or browser-style test, or a page flow such as sign-in, a CRUD screen or a permission redirect covered. Not for status codes or params (a request spec), not for one component (create-component writes its spec), and not for anything that needs JavaScript, which this project has no driver for.
+description: Write a system spec (spec/system) that walks through a user flow in this Rails app with Capybara on rack_test — visit, fill in, click, see the result. Use whenever the user wants an end-to-end, feature, integration or browser-style test, or a page flow such as sign-in, a CRUD screen or being turned away from a page covered. Not for a status code, a redirect response or params on their own (a request spec), not for one component (create-component writes its spec), and not for anything that needs JavaScript, which this project has no driver for.
 ---
 
 Flow: $ARGUMENTS
@@ -9,8 +9,8 @@ Flow: $ARGUMENTS
 
 | What you want to prove | Spec |
 | --- | --- |
-| a person can complete a flow across pages | `spec/system` |
-| a status, a redirect, invalid params, a stream body | `spec/requests` |
+| a person can complete a flow across pages, including where they land when turned away | `spec/system` |
+| the response to one request: a status, a redirect, invalid params, a stream body | `spec/requests` |
 | who may do what | `spec/policies` |
 | how one component renders | `spec/components` |
 

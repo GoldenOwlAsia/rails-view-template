@@ -34,8 +34,6 @@ RSpec.describe 'AI configuration' do
   end
 
   describe 'rules' do
-    # A rule with no `paths:` is loaded in every session, which is deliberate for
-    # rails-architecture.md. A pattern that matches nothing is never deliberate.
     it 'has every path pattern match at least one file' do
       dead = Rails.root.glob('.claude/rules/*.md').flat_map do |path|
         Array(frontmatter(path)['paths'])

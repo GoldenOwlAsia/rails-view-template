@@ -5,8 +5,6 @@ on:
   push:
     branches: [main]
 
-# Pinned: setup-ruby builds only the latest patch of each Ruby series for
-# ubuntu-26.04, so the version in .ruby-version is not available there.
 jobs:
   scan_gems:
     runs-on: ubuntu-24.04

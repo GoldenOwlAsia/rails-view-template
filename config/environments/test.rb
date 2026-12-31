@@ -31,7 +31,6 @@ Rails.application.configure do
   # Disable request forgery protection in test environment.
   config.action_controller.allow_forgery_protection = false
 
-  # Collect mail in ActionMailer::Base.deliveries instead of sending it.
   config.action_mailer.delivery_method = :test
   config.action_mailer.default_options = { from: 'no-reply@example.com' }
 

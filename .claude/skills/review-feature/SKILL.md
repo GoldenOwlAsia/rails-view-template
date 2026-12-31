@@ -3,14 +3,16 @@ name: review-feature
 description: Compare a finished feature with its plan in docs/plans and report what is missing, what was added and what was never verified, then have reviewer-agent check the code. Use when a feature built from a plan is ready to hand over, or when the user asks whether the work matches the plan. Read-only apart from the plan file. Not for writing the plan (plan-feature), not for building or fixing (implement-feature), and not for a change that never had a plan — dispatch reviewer-agent for that.
 ---
 
-Review: $ARGUMENTS (default: the newest plan in `docs/plans`)
+Review: $ARGUMENTS (default: the newest plan in `docs/plans` with `Status: approved`)
 
 Report what you find. Do not fix the code: a reviewer who edits is reviewing their own
 work.
 
 ## 1. Collect both sides
 
-- The plan. If its status is not `approved`, say so first.
+- The plan. Name the file you picked, so a wrong guess is caught early. If the user named
+  one that is not `approved`, say so first. If none is approved, or several could match
+  this work, ask which one.
 - The change, counting work that is not committed yet:
 
 ```sh

@@ -31,8 +31,9 @@ fails on `.where(`, `.find_by` and `.pluck(` there.
 
 ## 3. Write it
 
-`.claude/rules/views-forms.md`, `turbo.md` and `frontend.md` load when you open a
-template and hold the conventions. What gets missed most:
+`.claude/rules/views-forms.md`, `turbo.md` and `frontend.md` hold the conventions.
+Claude Code loads them when you open a template; if they are not in your context, read
+them first. What gets missed most:
 
 - `simple_form_for` for every form, with `search_form_for` for a Ransack filter only
 - `t()` for new user-facing text, with the key in `config/locales/en.yml`
@@ -52,8 +53,9 @@ template and hold the conventions. What gets missed most:
 
 ## 5. Verify
 
-RuboCop, which covers `.slim`, runs in the Stop hook. Yours to run and paste:
+Run these and paste the output:
 
+- `bundle exec rubocop <changed files>`, which covers `.slim` too
 - `bin/rspec` on the specs above, plus `spec/architecture_spec.rb`
 - `bundle exec slim-lint app/views app/components`
 - `bundle exec i18n-tasks normalize`, then `health`, if you added a translation

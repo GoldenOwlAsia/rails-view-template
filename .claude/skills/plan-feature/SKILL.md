@@ -50,6 +50,8 @@ Who may do what, and the policy that enforces it.
 The commands from AGENTS.md that apply.
 ```
 
+- `Status` is `draft` until the user approves, then `approved`, which `implement-feature`
+  needs before it starts. `review-feature` sets `done`.
 - Order the tasks as `implement-feature` builds them, backend first, each one small enough
   to verify before the next.
 - List every file, including documentation and configuration. A file changed later that is

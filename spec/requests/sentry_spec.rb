@@ -4,10 +4,6 @@ require 'sentry/test_helper'
 RSpec.describe Sentry do
   include Sentry::TestHelper
 
-  # The railtie subscribes to SQL, cache and view events only when tracing is on at
-  # boot, which it is not in test. Without this those spans are never recorded.
-  # Not undone afterwards: Sentry unsubscribes by event name, which also removes
-  # Rails' own subscribers. Left in place, these do nothing outside a transaction.
   before do
     setup_sentry_test { |config| config.traces_sample_rate = 1.0 }
     Sentry::Rails::Tracing.register_subscribers(described_class.configuration.rails.tracing_subscribers)
@@ -26,7 +22,6 @@ RSpec.describe Sentry do
     sentry_events.grep(Sentry::TransactionEvent).last
   end
 
-  # Everything sent except stack traces: those quote this file, search terms included.
   def sent_payload
     sentry_events.map { |event| event.to_h.except(:exception) }.to_json
   end
@@ -79,8 +74,6 @@ RSpec.describe Sentry do
     expect(sent_payload).not_to include('Qsearchterm')
   end
 
-  # Rack::Attack puts both in its cache keys. When Redis is down it falls back from
-  # increment to write, which is recorded differently, so force that path.
   it 'keeps the login email and the client IP out of cache keys', :aggregate_failures do
     allow(Rack::Attack.cache).to receive(:store)
       .and_return(ActiveSupport::Cache::RedisCacheStore.new(url: 'redis://127.0.0.1:1/0'))

@@ -12,7 +12,6 @@ RSpec.describe '.claude/hooks/protect-files.sh' do
     output.empty? ? 'allow' : JSON.parse(output).dig('hookSpecificOutput', 'permissionDecision')
   end
 
-  # Edit and Write always send absolute paths.
   %w[
     /app/.env
     /app/.env.production

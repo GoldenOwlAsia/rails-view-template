@@ -8,8 +8,6 @@ class UserParams
       ]
     end
 
-    # Email and password are set once, on create. After that the account's owner
-    # can reset the password through Devise; nothing in the app changes the email.
     def updatable_attributes
       [
         :first_name,
